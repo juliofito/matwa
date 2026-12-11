@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>ALGEBRA DUNGEON: The Limit Guardian</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14101f;--pn:#241b3a;--gd:#e0b44c;--tx:#f3ead2;--gn:#6fcf5a;--rd:#e0504b;--px:'Press Start 2P','Courier New',monospace;--bd:'Courier New',ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.5 var(--bd);height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;user-select:none;overflow:hidden;touch-action:manipulation}
+#hud{width:min(100%,720px);padding:6px 8px;background:var(--pn);border-bottom:3px solid var(--gd);font-size:12px}
+#hud .r{display:flex;gap:8px;align-items:center;margin:2px 0}#hud .r>*{flex:1}
+#hud b{font-family:var(--px);font-size:10px;color:var(--gd)}
+.bar{height:10px;background:#000;border:2px solid #000;outline:1px solid #6a5a8a;min-width:50px}.bar i{display:block;height:100%;transition:width .3s}
+.g{background:var(--gn)}.y{background:#ffd24a}.b{background:#4aa8ff}.r{background:var(--rd)}
+#hud button{flex:0 0 34px;height:28px;background:#3a2b5c;border:2px solid var(--gd);color:var(--tx);cursor:pointer;font-size:14px}
+#cv{width:min(100%,calc((100dvh - 200px)*1.3636));display:block;image-rendering:pixelated;border:4px solid var(--gd);margin-top:6px;background:#000}
+#pad{display:none;grid-template:44px 44px/54px 54px 54px;gap:4px;margin-top:6px;touch-action:none}
+#pad button{background:#3a2b5c;border:2px solid var(--gd);color:var(--gd);font-size:18px;touch-action:none}
+#pad [data-d=u]{grid-area:1/2}#pad [data-d=l]{grid-area:2/1}#pad [data-d=d]{grid-area:2/2}#pad [data-d=r]{grid-area:2/3}
+@media(pointer:coarse),(max-width:700px){#pad{display:grid}}
+#ov,#ov2{position:fixed;inset:0;background:rgba(10,6,20,.9);display:none;align-items:center;justify-content:center;z-index:10;padding:8px}
+#ov2{z-index:20}
+.pn{background:var(--pn);border:4px solid var(--gd);box-shadow:0 0 0 4px #000;padding:14px;max-width:580px;width:100%;max-height:94dvh;overflow:auto;user-select:text}
+h1{font:20px/1.5 var(--px);color:var(--gd);text-align:center;text-shadow:3px 3px #000}h2{font:13px/1.6 var(--px);color:var(--gd);margin-bottom:8px}h3{color:var(--gd);margin:4px 0}
+p,li{margin:6px 0}ul,ol{padding-left:20px}
+button{font:inherit;cursor:pointer}
+.big,.op,.sm{background:#3a2b5c;color:var(--tx);border:3px solid var(--gd);padding:8px 10px;margin:4px 0;width:100%;text-align:left}
+.big{text-align:center;font-family:var(--px);font-size:11px;background:#7a3fa0}
+.sm{width:auto;font-size:13px;padding:5px 8px;margin:2px}
+.big:hover,.op:hover:not(:disabled),.sm:hover{filter:brightness(1.3)}
+.op:disabled{opacity:.9;cursor:default}.op.good{background:#2d7a2d;border-color:#9f9}.op.bad{background:#8a2b2b;border-color:#f99}.op.off{opacity:.25}
+input,textarea,select{width:100%;background:#0d0818;color:var(--tx);border:3px solid var(--gd);padding:8px;font:inherit;margin:4px 0;user-select:text}
+.f{font-size:18px;text-align:center;background:#0d0818;padding:8px;border:2px dashed #6a5a8a;margin:8px 0}
+.qq{font-size:19px;text-align:center;background:#0d0818;border:2px solid #6a5a8a;padding:10px;margin:8px 0}
+.bh{display:flex;gap:10px;align-items:center}.bh canvas{image-rendering:pixelated;background:#0d0818;border:2px solid #6a5a8a;flex:0 0 96px;width:96px;height:96px}.bi{flex:1;display:grid;gap:4px}
+.row{display:flex;gap:4px}.row .sm{flex:1;text-align:center}
+.ok{color:var(--gn)}.no{color:#ff8a80}.up{color:#ffd24a}.exp{background:#0d0818;border-left:4px solid var(--gd);padding:8px;margin:6px 0}
+.hit{animation:hit .45s}.atk{animation:atk .45s}.die{animation:die 1.2s forwards}
+@keyframes hit{0%,100%{transform:none}25%{transform:translateX(-12px) rotate(-8deg);filter:brightness(3)}60%{transform:translateX(10px)}}
+@keyframes atk{50%{transform:translateY(26px) scale(1.2)}}
+@keyframes die{to{transform:rotate(90deg) scale(.1);opacity:0}}
+.sh{animation:sh .3s}@keyframes sh{25%{transform:translate(-6px,3px)}75%{transform:translate(6px,-3px)}}
+.cf{position:fixed;top:-20px;width:10px;height:10px;z-index:30;animation:fall 3.5s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+#toast{position:fixed;top:92px;left:50%;transform:translateX(-50%);background:#000c;border:2px solid var(--gd);padding:6px 12px;opacity:0;transition:opacity .3s;z-index:15;pointer-events:none;text-align:center;max-width:92vw}
+.tabs{display:flex;flex-wrap:wrap}.dl{display:flex;gap:10px;align-items:center}.dl canvas{image-rendering:pixelated;flex:0 0 64px}
+.cr{text-align:center;font-size:12px;opacity:.8;margin-top:10px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<div id="hud">
+ <div class="r"><b id="hn"></b><span id="hz"></span><span id="hs"></span></div>
+ <div class="r"><span>❤ <span id="ht"></span><div class="bar"><i id="hb" class="g"></i></div></span><span>Lv <span id="hl"></span> EXP<div class="bar"><i id="he" class="y"></i></div></span>
+  <button id="bk" title="Library">📖</button><button id="bi" title="Inventory">🎒</button><button id="bm" title="Suara">🔊</button><button id="bp" title="Pause">⏸</button></div>
+ <div class="r"><span>Progres belajar <span id="hq"></span><div class="bar"><i id="hp" class="b"></i></div></span></div>
+</div>
+<canvas id="cv" width="480" height="352"></canvas>
+<div id="pad"><button data-d="u">▲</button><button data-d="l">◀</button><button data-d="d">▼</button><button data-d="r">▶</button></div>
+<div id="toast"></div><div id="ov"></div><div id="ov2"></div>
+<script>
+const T=32,W=15,H=11,$=s=>document.querySelector(s);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ---------- SOAL (jawaban benar selalu o[0], lalu diacak) l: 0 easy, 1 medium, 2 hard ---------- */
+const Q=[
+{c:'sub',l:0,q:'lim<sub>x→2</sub> (3x² − 5x + 1)',o:['3','1','6','11'],e:'Polinom → substitusi langsung x = 2: 3(2)² − 5(2) + 1 = 12 − 10 + 1 = <b>3</b>.'},
+{c:'sub',l:0,q:'lim<sub>x→−1</sub> (x³ + 2x − 4)',o:['−7','−3','−5','−1'],e:'Substitusi x = −1: (−1)³ + 2(−1) − 4 = −1 − 2 − 4 = <b>−7</b>.'},
+{c:'sub',l:0,q:'lim<sub>x→3</sub> (2x + 1)/(x − 1)',o:['7/2','7/4','3','5/2'],e:'Substitusi x = 3: pembilang 2(3)+1 = 7, penyebut 3−1 = 2 (tidak nol). Hasil <b>7/2</b>.'},
+{c:'fak',l:1,q:'lim<sub>x→2</sub> (x² − 4)/(x − 2)',o:['4','0','2','8'],e:'Substitusi → 0/0 (tak tentu). Faktorkan: x²−4 = (x−2)(x+2). Coret (x−2): lim (x+2) = 2+2 = <b>4</b>.'},
+{c:'fak',l:1,q:'lim<sub>x→3</sub> (x² − 5x + 6)/(x − 3)',o:['1','0','3','−1'],e:'Substitusi → 0/0. x²−5x+6 = (x−2)(x−3). Coret (x−3): lim (x−2) = 3−2 = <b>1</b>.'},
+{c:'fak',l:1,q:'lim<sub>x→−2</sub> (x² + x − 2)/(x + 2)',o:['−3','0','−1','3'],e:'Substitusi → 0/0. x²+x−2 = (x+2)(x−1). Coret (x+2): lim (x−1) = −2−1 = <b>−3</b>.'},
+{c:'fak',l:1,q:'lim<sub>x→1</sub> (x² − 1)/(x² − 3x + 2)',o:['−2','2','0','−1/2'],e:'Substitusi → 0/0. Pembilang (x−1)(x+1), penyebut (x−1)(x−2). Coret (x−1): lim (x+1)/(x−2) = 2/(−1) = <b>−2</b>.'},
+{c:'sek',l:2,q:'lim<sub>x→4</sub> (x − 4)/(√x − 2)',o:['4','0','2','1/4'],e:'Substitusi → 0/0. Kalikan sekawan (√x+2)/(√x+2): penyebut jadi x−4. Coret (x−4): lim (√x+2) = 2+2 = <b>4</b>.'},
+{c:'sek',l:2,q:'lim<sub>x→0</sub> x/(√(x+1) − 1)',o:['2','0','1','1/2'],e:'Substitusi → 0/0. Kalikan sekawan (√(x+1)+1): penyebut menjadi (x+1)−1 = x. Coret x: lim (√(x+1)+1) = 1+1 = <b>2</b>.'},
+{c:'sek',l:2,q:'lim<sub>x→3</sub> (√(x+6) − 3)/(x − 3)',o:['1/6','1/3','0','6'],e:'Substitusi → 0/0. Kalikan sekawan (√(x+6)+3): pembilang menjadi (x+6)−9 = x−3. Coret: lim 1/(√(x+6)+3) = 1/(3+3) = <b>1/6</b>.'},
+{c:'sek',l:2,q:'lim<sub>x→1</sub> (x − 1)/(√(x+3) − 2)',o:['4','2','0','1/4'],e:'Substitusi → 0/0. Kalikan sekawan (√(x+3)+2): penyebut menjadi (x+3)−4 = x−1. Coret: lim (√(x+3)+2) = 2+2 = <b>4</b>.'},
+{c:'sek',l:2,q:'lim<sub>x→2</sub> (√(x+7) − 3)/(x² − 4)',o:['1/24','1/12','0','1/6'],e:'Kombinasi! Kalikan sekawan (√(x+7)+3): pembilang (x+7)−9 = x−2. Penyebut x²−4 = (x−2)(x+2). Coret (x−2): lim 1/[(x+2)(√(x+7)+3)] = 1/(4·6) = <b>1/24</b>.'}];
+/* ---------- DATA DUNGEON ---------- */
+const R=[
+{n:'Forest of Substitution',npc:'Halo, @! Di hutan ini kuncinya <b>substitusi langsung</b>: ganti x dengan angka yang didekati. Jika hasilnya bukan 0/0, itulah limitnya. Kalahkan 2 slime untuk membuka pintu!',
+ m:['###############','#.............#','#..#....c..#.n#','#.............#','#...m.##......#','#.............D','#...##.....m..#','#.............#','#......#......#','#.............#','###############'],chest:{potion:1,hint:1}},
+{n:'Cavern of Factorization',npc:'Selamat datang, @. Jika substitusi menghasilkan <b>0/0</b>, faktorkan pembilang dan penyebut, coret faktor yang sama, lalu substitusi lagi. Ingat: a²−b² = (a−b)(a+b).',
+ m:['###############','#.............#','#.##....#..c..#','#.##....#.....#','#.....m.#..n..#','#.............D','#..m..###.....#','#.............#','#..#.....##...#','#..#..........#','###############'],chest:{shield:1,potion:1}},
+{n:'Temple of Conjugates',npc:'Hati-hati, @. Ada bentuk akar? Kalikan dengan <b>sekawan</b>: sekawan dari √a − √b adalah √a + √b, sebab (√a−√b)(√a+√b) = a − b. Akar pun hilang!',
+ m:['###############','#.............#','#..#..#..#.c..#','#.............#','#.#...m...#...#','#.............D','#.#...m...#.n.#','#.............#','#..#..#..#....#','#.............#','###############'],chest:{hint:1,potion:1}},
+{n:'Throne of Infinity',npc:'@, inilah The Limit Guardian! Ia punya 3 fase. Gunakan substitusi, faktorisasi, dan sekawan. Setiap jawaban benar melukainya. Kamu pasti bisa!',
+ m:['###############','#.............#','#.....#B#.....#','#.............#','#.##.......##.#','#.............#','#.##.......##.#','#.............#','#......n......#','#.............#','###############']}];
+const TH=[{f:'#2f6b34',g:'#357a3b',w:'#245a2b'},{f:'#3b3748',g:'#434054',w:'#5b5770'},{f:'#6b5a3c',g:'#75643f',w:'#8d7d5c'},{f:'#2a1b3d',g:'#33224a',w:'#4d3569'}];
+const ZC=[['#4caf50','#2e7d32'],['#9a74e8','#5b3fa0'],['#ee8a3c','#a24f1a']];
+const MN=['Slime Hutan','Golem Gua','Wraith Kuil'],LN=['Easy · Substitusi','Medium · Faktorisasi','Hard · Sekawan'],PN=['Bayangan Limit','Amarah Faktor','Murka Tak Hingga'];
+/* ---------- SPRITE PIXEL ART ---------- */
+const SP={
+P:['..gggg..','.gggggg.','.ssssss.','.sesses.','.gggggg.','sggbbggs','..g..g..','..k..k..'],
+M:['........','..mmmm..','.mmmmmm.','mwemmewm','mmmmmmmm','mmmddmmm','.mmmmmm.','..d..d..'],
+N:['.pppppp.','..pppp..','..sese..','..wwww..','.pwwwwp.','.pppppp.','.pppppp.','..y..y..'],
+C:['........','.bbbbbb.','bbbbbbbb','bbbyybbb','bbbbbbbb','bbbbbbbb','bbbbbbbb','........'],
+B:['y..y.yy.y..y','.yyyyyyyyyy.','.pppppppppp.','pprrpppprrpp','pprrpppprrpp','pppppppppppp','ppwkwkwkwkpp','.pppppppppp.','dddddddddddd','ddddyyyydddd','dddddddddddd','dd.dd..dd.dd']};
+const PAL={g:'#3fae3f',s:'#f2c9a0',e:'#222',b:'#8a5a2b',k:'#5b3a1e',p:'#6b4fb0',w:'#f0f0f0',y:'#ffd24a'};
+const BP={y:'#ffd24a',p:'#7b3fa0',r:'#ff3b3b',w:'#fff',k:'#111',d:'#4a2166'};
+function spr(c,m,pal,x,y,s,f){const n=m.length;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=m[j][f?n-1-i:i];if(k!='.'){c.fillStyle=pal[k];c.fillRect(x+i*s,y+j*s,s,s)}}}
+const slimePal=i=>({...PAL,m:ZC[i][0],d:ZC[i][1]});
+/* ---------- STATE ---------- */
+const S={name:'Petualang',hp:100,max:100,exp:0,lv:1,score:0,ok:0,inv:{potion:1,hint:1,shield:0},tot:{sub:[0,0],fak:[0,0],sek:[0,0]},room:0,mode:'title',grid:null,left:0,fx:[],cp:null,rf:{}};
+const P={gx:1,gy:5,x:T,y:5*T,f:1},used=new Set(),held={};
+const cv=$('#cv'),cx=cv.getContext('2d');cx.imageSmoothingEnabled=false;
+/* ---------- AUDIO ---------- */
+let AC,mute=false,mi;
+function snd(f,d=.1,t='square',v=.05,dl=0){if(mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+dl;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+d+.02)}
+const sfx={ok:()=>[523,659,784].forEach((f,i)=>snd(f,.12,'square',.06,i*.08)),no:()=>snd(110,.35,'sawtooth',.08),hit:()=>snd(200,.1,'square',.06),chest:()=>[660,880,1100,1320].forEach((f,i)=>snd(f,.1,'triangle',.07,i*.07)),door:()=>[330,262,196].forEach((f,i)=>snd(f,.15,'sawtooth',.05,i*.1)),win:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>snd(f,.2,'square',.06,i*.12)),step:()=>snd(90,.04,'triangle',.03)};
+function initAudio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();const n=[220,262,330,392,330,262,247,294];let i=0;mi=setInterval(()=>{if(S.mode=='title')return;snd(n[i%8]*(i%16<8?1:.75),.28,'triangle',.035);if(i%4==0)snd(n[i%8]/2,.5,'sine',.04);i++},330)}catch(e){}}
+/* ---------- UI HELPERS ---------- */
+function ov(h){$('#ov').innerHTML='<div class="pn">'+h+'</div>';$('#ov').style.display='flex';S.mode='ui'}
+function hide(){$('#ov').style.display='none';$('#ov').innerHTML='';S.mode='play';S.pz=0}
+function ov2(h){$('#ov2').innerHTML='<div class="pn">'+h+'<button class="big" id="x2">Tutup</button></div>';$('#ov2').style.display='flex';$('#x2').onclick=()=>{$('#ov2').style.display='none'}}
+let tt;function toast(m){const t=$('#toast');t.innerHTML=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,2600)}
+function anim(sel,c){const e=$(sel);if(!e)return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c)}
+function shake(){document.body.classList.remove('sh');void document.body.offsetWidth;document.body.classList.add('sh')}
+function confetti(){for(let i=0;i<50;i++){const s=document.createElement('div');s.className='cf';s.style.left=Math.random()*100+'vw';s.style.background=['#ffd24a','#6fcf5a','#4aa8ff','#e0504b','#c77dff'][i%5];s.style.animationDelay=Math.random()*1.5+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),5500)}}
+function hud(){$('#hn').textContent=S.name;$('#hz').textContent=R[S.room].n;$('#hs').textContent='★ '+S.score;$('#ht').textContent=S.hp+'/'+S.max;$('#hb').style.width=S.hp/S.max*100+'%';
+ $('#hl').textContent=S.lv;$('#he').style.width=(S.exp%60)/60*100+'%';const p=Math.min(100,Math.round(S.ok/12*100));$('#hq').textContent=p+'%';$('#hp').style.width=p+'%';$('#bm').textContent=mute?'🔇':'🔊'}
+/* ---------- MATERI (Library) ---------- */
+const LIB=[
+['Pengertian','<h3>Pengertian Limit</h3><p>Limit menjelaskan <b>ke nilai mana f(x) mendekat</b> ketika x mendekati bilangan c. Yang dilihat adalah kecenderungan nilai fungsi, bukan nilai tepat di c.</p><div class="f">lim<sub>x→c</sub> f(x) = L</div><p>Dibaca: "limit f(x) untuk x mendekati c sama dengan L". Artinya f(x) makin dekat ke L saat x makin dekat ke c dari kiri maupun kanan.</p><p><b>Contoh:</b> f(x) = (x²−1)/(x−1). Di x = 1 fungsi tak terdefinisi (0/0). Namun untuk x = 0,9; 0,99; 1,01; 1,1 nilai f(x) = 1,9; 1,99; 2,01; 2,1, yaitu mendekati 2. Jadi lim<sub>x→1</sub> f(x) = 2.</p>'],
+['Substitusi','<h3>Metode Substitusi Langsung</h3><p>Gunakan jika fungsi terdefinisi di x = c (penyebut tidak nol).</p><div class="f">lim<sub>x→c</sub> f(x) = f(c)</div><ol><li>Ganti x dengan c.</li><li>Hitung hasilnya. Jika berupa bilangan, itu limitnya.</li><li>Jika hasilnya <b>0/0</b> (bentuk tak tentu), pakai faktorisasi atau sekawan.</li></ol><p><b>Contoh:</b> lim<sub>x→3</sub> (2x² − x + 4) = 2(9) − 3 + 4 = <b>19</b>.</p>'],
+['Faktorisasi','<h3>Metode Faktorisasi</h3><p>Dipakai untuk pecahan polinom yang menghasilkan 0/0. Faktor (x − c) di pembilang dan penyebut dicoret.</p><div class="f">a² − b² = (a − b)(a + b)</div><ol><li>Substitusi: hasil 0/0.</li><li>Faktorkan pembilang dan penyebut.</li><li>Coret faktor yang sama.</li><li>Substitusi lagi.</li></ol><p><b>Contoh:</b> lim<sub>x→2</sub> (x² − x − 2)/(x − 2)<br>Substitusi → 0/0. x²−x−2 = (x−2)(x+1).<br>= lim (x+1) = 2+1 = <b>3</b>.</p>'],
+['Sekawan','<h3>Metode Perkalian Sekawan</h3><p>Dipakai jika ada <b>bentuk akar</b> (√) dan substitusi menghasilkan 0/0. Sekawan dari √a − √b adalah √a + √b (tanda dibalik).</p><div class="f">(√a − √b)(√a + √b) = a − b</div><ol><li>Kalikan pembilang dan penyebut dengan sekawan.</li><li>Sederhanakan, akar akan hilang.</li><li>Coret faktor yang sama, lalu substitusi.</li></ol><p><b>Contoh:</b> lim<sub>x→1</sub> (x − 1)/(√x − 1)<br>Kalikan (√x+1)/(√x+1): penyebut jadi x−1.<br>= lim (√x+1) = 1+1 = <b>2</b>.</p>']];
+function lib(k=0){ov2('<h2>📖 Ancient Book</h2><div class="tabs">'+LIB.map((t,i)=>`<button class="sm" data-k="${i}" ${i==k?'style="background:#7a3fa0"':''}>${t[0]}</button>`).join('')+'</div>'+LIB[k][1]);
+ document.querySelectorAll('#ov2 [data-k]').forEach(b=>b.onclick=()=>lib(+b.dataset.k))}
+function inv(){const i=S.inv;ov2(`<h2>🎒 Inventory</h2><p>🧪 Ramuan ×${i.potion} (pulihkan 30 HP)</p><p>🔮 Kristal Petunjuk ×${i.hint} (hapus 2 jawaban salah saat bertarung)</p><p>🛡 Tameng ×${i.shield} (menahan 1 serangan otomatis)</p>${S.mode=='play'||S.pz?'<button class="sm" id="up">Pakai Ramuan</button>':''}`);
+ const u=$('#up');if(u)u.onclick=()=>{if(i.potion>0&&S.hp<S.max){i.potion--;S.hp=Math.min(S.max,S.hp+30);sfx.chest();hud();inv()}else toast('Tidak bisa dipakai sekarang')}}
+/* ---------- ALUR LAYAR ---------- */
+function title(){ov(`<h1>ALGEBRA<br>DUNGEON</h1><p style="text-align:center;color:var(--gd)">The Limit Guardian</p><p style="text-align:center">Petualangan RPG untuk menaklukkan Limit Fungsi Aljabar</p><p>Nama petualang:</p><input id="nm" maxlength="14" placeholder="Ketik namamu..."><button class="big" id="go">START ADVENTURE</button><p class="cr">Dibuat oleh<br><b>Julio Alifto Yusuf — XII.7</b></p>`);
+ $('#go').onclick=()=>{initAudio();S.name=esc($('#nm').value.trim()||'Petualang');obj()};$('#nm').onkeydown=e=>{if(e.key=='Enter')$('#go').click()}}
+function obj(){ov(`<p class="ok">Selamat datang, Adventurer ${S.name}! Dungeon of Limit sedang menunggumu.</p><h2>Tujuan Pembelajaran</h2><p>Setelah menyelesaikan game, kamu mampu:</p><ol><li>Memahami pengertian limit fungsi aljabar.</li><li>Menentukan nilai limit dengan substitusi langsung.</li><li>Menyelesaikan limit dengan faktorisasi.</li><li>Menyelesaikan limit dengan perkalian sekawan.</li><li>Menganalisis dan menyelesaikan masalah limit aljabar secara mandiri.</li></ol><h2>Cara Bermain</h2><p>Gerak: WASD / panah (atau tombol di layar). Tabrak monster untuk bertarung, peti untuk membuka, NPC untuk bicara. Jawaban benar melukai musuh, jawaban salah melukai kamu. Buka 📖 kapan saja untuk membaca materi. Esc = pause.</p><button class="big" id="en">MASUKI DUNGEON</button>`);
+ $('#en').onclick=()=>{hide();load(0)}}
+function load(i){S.room=i;S.grid=R[i].m.map(r=>r.split(''));S.left=S.grid.flat().filter(c=>c=='m').length;P.gx=1;P.gy=5;P.x=T;P.y=5*T;S.fx=[];
+ S.cp={score:S.score,exp:S.exp,lv:S.lv,max:S.max,ok:S.ok,inv:{...S.inv},tot:JSON.stringify(S.tot),room:i};S.mode='play';hud();toast('📍 '+R[i].n+'<br><small>Checkpoint tersimpan</small>')}
+function restore(){const c=S.cp;Object.assign(S,{score:c.score,exp:c.exp,lv:c.lv,max:c.max,ok:c.ok,inv:{...c.inv},tot:JSON.parse(c.tot)});S.hp=S.max;hide();load(c.room)}
+function over(){ov(`<h1 style="color:var(--rd)">GAME OVER</h1><p style="text-align:center">HP-mu habis, ${S.name}. Baca Ancient Book lalu coba lagi dari checkpoint.</p><button class="big" id="rt">LANJUT DARI CHECKPOINT</button><button class="big" id="bk2" style="background:#3a2b5c">📖 Baca Materi</button>`);$('#rt').onclick=restore;$('#bk2').onclick=()=>lib(0)}
+function pause(){S.pz=1;ov(`<h2>⏸ Pause</h2><p>${S.name} · Level ${S.lv} · Skor ${S.score}</p><button class="big" id="r1">LANJUTKAN</button><button class="big" id="r2" style="background:#3a2b5c">📖 Materi</button><button class="big" id="r3" style="background:#3a2b5c">🎒 Inventory</button><button class="big" id="r4" style="background:#3a2b5c">🔊 Mute / Unmute</button><button class="big" id="r5" style="background:#6a2b2b">KELUAR</button>`);
+ $('#r1').onclick=hide;$('#r2').onclick=()=>lib(0);$('#r3').onclick=inv;$('#r4').onclick=togMute;$('#r5').onclick=()=>location.reload()}
+function togMute(){mute=!mute;hud()}
+/* ---------- INTERAKSI ---------- */
+const DIR={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]};
+function tryMove(dx,dy){if(dx)P.f=dx;const x=P.gx+dx,y=P.gy+dy;if(x<0||y<0||x>=W||y>=H)return;const c=S.grid[y][x];
+ if(c=='.'){P.gx=x;P.gy=y;sfx.step()}
+ else if(c=='m'||c=='B'){clr();battle(c,x,y)}
+ else if(c=='c'){S.grid[y][x]='.';chest(x,y)}
+ else if(c=='n'){clr();npc()}
+ else if(c=='D'){if(S.left>0){toast('🔒 Pintu terkunci! Kalahkan semua monster penjaga.');sfx.no();clr()}else{sfx.door();load(S.room+1)}}}
+const clr=()=>{for(const k in held)held[k]=0};
+function spawn(x,y,col,n){for(let i=0;i<n;i++)S.fx.push({x:x,y:y,vx:(Math.random()-.5)*5,vy:-Math.random()*4,l:30+Math.random()*20,c:col})}
+function chest(x,y){const it=R[S.room].chest,nm={potion:'🧪 Ramuan',hint:'🔮 Petunjuk',shield:'🛡 Tameng'};for(const k in it)S.inv[k]+=it[k];sfx.chest();spawn(x*T+16,y*T+16,'#ffd24a',24);toast('Peti terbuka! '+Object.keys(it).map(k=>nm[k]+' +'+it[k]).join(', '))}
+function npc(){ov(`<div class="dl"><canvas id="nc" width="64" height="64"></canvas><p>${R[S.room].npc.replace('@',S.name)}</p></div><button class="big" id="nx">LANJUT</button><button class="big" id="nb" style="background:#3a2b5c">📖 Buka Buku Materi</button>`);
+ spr($('#nc').getContext('2d'),SP.N,PAL,0,0,8);$('#nx').onclick=hide;$('#nb').onclick=()=>lib(S.room+1>3?3:S.room+1)}
+/* ---------- BATTLE ---------- */
+let B=null;
+function pick(l){const a=Q.map((q,i)=>i).filter(i=>Q[i].l==l);let b=a.filter(i=>!used.has(i));if(!b.length)b=a;const i=b[Math.random()*b.length|0];used.add(i);return Q[i]}
+function battle(k,x,y){B={k,x,y,hp:k=='B'?6:1,max:k=='B'?6:1};nextQ()}
+function nextQ(){B.q=pick(B.k=='B'?[0,1,1,2,2,2][6-B.hp]:S.room);B.o=shuf(B.q.o.map((t,i)=>({t,ok:i==0})));B.done=0;B.hint=0;renderB()}
+function renderB(){const boss=B.k=='B',ph=boss?Math.min(2,(6-B.hp)>>1):0;
+ ov(`<div class="bh"><div id="mw"><canvas id="mc" width="96" height="96"></canvas></div><div class="bi"><b>${boss?'👑 THE LIMIT GUARDIAN':MN[S.room]}</b><div class="bar"><i class="r" style="width:${B.hp/B.max*100}%"></i></div><small>${boss?`Fase ${ph+1}/3 · ${PN[ph]} · HP ${B.hp}/6`:LN[S.room]}</small><small id="bph">❤ ${S.hp}/${S.max}</small></div></div>
+ <div class="qq">Hitunglah:<br>${B.q.q}</div>${B.o.map((o,i)=>`<button class="op" data-i="${i}">${'ABCD'[i]}. ${o.t}</button>`).join('')}
+ <div class="row"><button class="sm" id="ip">🧪 Ramuan ×${S.inv.potion}</button><button class="sm" id="ih">🔮 Petunjuk ×${S.inv.hint}</button><button class="sm" id="ib">📖 Buku</button></div><div id="ex"></div>`);
+ const c=$('#mc').getContext('2d');c.imageSmoothingEnabled=false;boss?spr(c,SP.B,BP,0,0,8):spr(c,SP.M,slimePal(S.room),0,0,12);
+ document.querySelectorAll('.op').forEach(b=>b.onclick=()=>ans(+b.dataset.i));
+ $('#ip').onclick=()=>{if(S.inv.potion>0&&S.hp<S.max){S.inv.potion--;S.hp=Math.min(S.max,S.hp+30);sfx.chest();$('#ip').textContent='🧪 Ramuan ×'+S.inv.potion;$('#bph').textContent='❤ '+S.hp+'/'+S.max;hud()}};
+ $('#ih').onclick=()=>{if(S.inv.hint>0&&!B.done&&!B.hint){S.inv.hint--;B.hint=1;$('#ih').textContent='🔮 Petunjuk ×'+S.inv.hint;sfx.chest();let n=0;document.querySelectorAll('.op').forEach((b,j)=>{if(!B.o[j].ok&&n<2){n++;b.disabled=1;b.classList.add('off')}})}};
+ $('#ib').onclick=()=>lib(0)}
+function ans(i){if(B.done)return;B.done=1;const q=B.q,ok=B.o[i].ok,t=S.tot[q.c];t[1]++;
+ document.querySelectorAll('.op').forEach((b,j)=>{b.disabled=1;if(B.o[j].ok)b.classList.add('good');else if(j==i)b.classList.add('bad')});let m='';
+ if(ok){t[0]++;S.ok++;S.score+=B.k=='B'?150:100;S.exp+=25;B.hp--;sfx.ok();anim('#mw','hit');m='<p class="ok">✔ Benar! +'+(B.k=='B'?150:100)+' poin, +25 EXP. Seranganmu mengenai musuh!</p>';
+  const nl=(S.exp/60|0)+1;if(nl>S.lv){S.lv=nl;S.max+=10;S.hp=S.max;m+='<p class="up">⬆ LEVEL UP! Level '+nl+' · HP pulih penuh</p>'}}
+ else{if(S.inv.shield>0){S.inv.shield--;m='<p class="no">✘ Salah! Tameng menahan serangan.</p>'}else{S.hp=Math.max(0,S.hp-20);m='<p class="no">✘ Salah! Kamu menerima 20 damage.</p>';shake()}sfx.no();anim('#mw','atk')}
+ const dead=S.hp<=0,win=ok&&B.hp<=0;hud();$('#bph').textContent='❤ '+S.hp+'/'+S.max;
+ $('#ex').innerHTML=m+'<div class="exp"><b>Pembahasan:</b><br>'+q.e+'</div><button class="big" id="nx">'+(win&&B.k=='B'?'HANCURKAN BOSS!':'LANJUT')+'</button>';
+ $('#nx').onclick=()=>dead?over():win?finish():nextQ();$('#nx').scrollIntoView({block:'nearest'})}
+function finish(){if(B.k=='B')return bossWin();S.grid[B.y][B.x]='.';S.left--;spawn(B.x*T+16,B.y*T+16,'#e0504b',20);hide();sfx.hit();if(S.left==0){toast('🔓 Semua monster kalah! Pintu terbuka.');sfx.door()}}
+function bossWin(){sfx.win();confetti();ov(`<h1>BOSS KALAH!</h1><div class="bh" style="justify-content:center"><div id="mw" class="die"><canvas id="mc" width="96" height="96"></canvas></div></div><p style="text-align:center">The Limit Guardian hancur, ${S.name}! Dungeon of Limit kini aman.</p><button class="big" id="rf">MASUK CHAMBER OF REFLECTION</button>`);
+ const c=$('#mc').getContext('2d');spr(c,SP.B,BP,0,0,8);$('#rf').onclick=reflect}
+/* ---------- REFLEKSI & KEMENANGAN ---------- */
+function reflect(){ov(`<h2>✨ Chamber of Reflection</h2><p>Luangkan waktu merenung, ${S.name}.</p>
+ <p>1. Apa hal baru yang kamu pelajari dari materi limit aljabar?</p><textarea id="r1" rows="2"></textarea>
+ <p>2. Metode apa yang paling mudah kamu pahami?</p><textarea id="r2" rows="2"></textarea>
+ <p>3. Bagian mana yang masih terasa sulit?</p><textarea id="r3" rows="2"></textarea>
+ <p>4. Seberapa yakin kamu menyelesaikan soal limit aljabar?</p><select id="r4"><option value="1">1 - Belum yakin</option><option value="2">2 - Kurang yakin</option><option value="3" selected>3 - Cukup yakin</option><option value="4">4 - Yakin</option><option value="5">5 - Sangat yakin</option></select>
+ <button class="big" id="fn">SELESAI</button>`);$('#fn').onclick=()=>{S.rf={a:$('#r1').value,b:$('#r2').value,c:$('#r3').value,d:+$('#r4').value};victory()}}
+function victory(){const N={sub:'Substitusi',fak:'Faktorisasi',sek:'Sekawan'};let a=0,b=0;const rows=Object.keys(S.tot).map(k=>{const [x,y]=S.tot[k];a+=x;b+=y;const p=y?Math.round(x/y*100):0;return `<p>${N[k]}: ${x}/${y} benar (${p}%)<div class="bar"><i class="g" style="width:${p}%"></i></div></p>`}).join('');
+ const d=S.rf.d,msg=d>=4?'Percaya dirimu tinggi! Lanjutkan ke soal limit tak hingga dan trigonometri.':d==3?'Kamu di jalur yang tepat. Ulangi bagian yang terasa sulit lewat Ancient Book.':'Merasa belum yakin itu wajar. Ulangi petualangan dan baca materi, setiap kesalahan adalah petunjuk.';
+ const e=s=>s?esc(s):'<i>(tidak diisi)</i>';sfx.win();confetti();
+ ov(`<h1>VICTORY!</h1><p style="text-align:center">Selamat, ${S.name}! Kamu menaklukkan Algebra Dungeon.</p><h2>Rangkuman Hasil</h2><p>★ Skor ${S.score} · Level ${S.lv} · Progres 100%<br>Akurasi total: ${b?Math.round(a/b*100):0}% (${a}/${b} jawaban)</p>${rows}<h2>Refleksimu</h2><p><b>Hal baru:</b> ${e(S.rf.a)}</p><p><b>Metode termudah:</b> ${e(S.rf.b)}</p><p><b>Masih sulit:</b> ${e(S.rf.c)}</p><p><b>Keyakinan:</b> ${d}/5</p><p class="up">💬 ${msg}</p><button class="big" id="pa">MAIN LAGI</button><button class="big" id="bk3" style="background:#3a2b5c">📖 Buka Materi</button><p class="cr">Dibuat oleh Julio Alifto Yusuf — XII.7</p>`);
+ $('#pa').onclick=()=>location.reload();$('#bk3').onclick=()=>lib(0)}
+/* ---------- RENDER ---------- */
+function draw(t){const th=TH[S.room],r=S.room;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const X=x*T,Y=y*T,ch=S.grid[y][x];cx.fillStyle=(x+y)%2?th.f:th.g;cx.fillRect(X,Y,T,T);
+  if((x*7+y*13)%5==0){cx.fillStyle='rgba(0,0,0,.12)';cx.fillRect(X+6,Y+9,4,3)}
+  if(ch=='#'){if(r==0){cx.fillStyle=th.w;cx.fillRect(X,Y,T,T);cx.fillStyle='#2f7a38';cx.fillRect(X+3,Y+2,26,19,'');cx.fillStyle='#47a04e';cx.fillRect(X+8,Y+6,9,6);cx.fillStyle='#5b3a1e';cx.fillRect(X+13,Y+21,6,11)}
+   else{cx.fillStyle=th.w;cx.fillRect(X,Y,T,T);cx.fillStyle='rgba(0,0,0,.28)';cx.fillRect(X,Y+10,T,2);cx.fillRect(X,Y+21,T,2);cx.fillRect(X+(y%2?8:20),Y,2,10);cx.fillRect(X+14,Y+12,2,9);cx.fillRect(X+(y%2?22:6),Y+23,2,9);cx.fillStyle='rgba(255,255,255,.1)';cx.fillRect(X,Y,T,2)}}
+  else if(ch=='D'){if(S.left>0){cx.fillStyle='#5b3a1e';cx.fillRect(X,Y,T,T);cx.fillStyle='#e0b44c';for(let k=0;k<4;k++)cx.fillRect(X+4+k*7,Y+2,3,28);cx.fillStyle='#ffd24a';cx.fillRect(X+10,Y+13,12,8)}else{cx.fillStyle='#0a0712';cx.fillRect(X,Y,T,T);cx.fillStyle='#e0b44c55';cx.fillRect(X,Y,T,3);cx.fillRect(X,Y+29,T,3)}}
+  else if(ch=='m')spr(cx,SP.M,slimePal(r),X,Y+Math.sin(t/180+x)*2,4);
+  else if(ch=='c')spr(cx,SP.C,PAL,X,Y,4);
+  else if(ch=='n')spr(cx,SP.N,PAL,X,Y,4);
+  else if(ch=='B')spr(cx,SP.B,BP,X-8,Y-16+Math.sin(t/250)*3,4)}
+ const mv=Math.abs(P.x-P.gx*T)+Math.abs(P.y-P.gy*T)>2;spr(cx,SP.P,PAL,P.x,P.y+(mv?-2:0),4,P.f<0);
+ for(const p of S.fx){p.x+=p.vx;p.y+=p.vy;p.vy+=.15;p.l--;cx.fillStyle=p.c;cx.fillRect(p.x,p.y,4,4)}S.fx=S.fx.filter(p=>p.l>0);
+ if(r>0){const g=cx.createRadialGradient(P.x+16,P.y+16,50,P.x+16,P.y+16,270);g.addColorStop(0,'rgba(6,3,14,0)');g.addColorStop(1,'rgba(6,3,14,.8)');cx.fillStyle=g;cx.fillRect(0,0,480,352);
+  for(const x of[3,11]){const X=x*T,f=Math.sin(t/90+x)*2;cx.fillStyle='rgba(255,170,60,.16)';cx.beginPath();cx.arc(X+16,T+4,46,0,7);cx.fill();cx.fillStyle='#5b3a1e';cx.fillRect(X+14,T-10,4,12);cx.fillStyle='#ff9d2e';cx.fillRect(X+11,T-22+f,10,12);cx.fillStyle='#ffe066';cx.fillRect(X+13,T-18+f,6,7)}}}
+let mt=0;
+function loop(t){requestAnimationFrame(loop);if(!S.grid)return;
+ if(S.mode=='play'&&t-mt>140){const d=['u','d','l','r'].find(k=>held[k]);if(d){mt=t;tryMove(...DIR[d])}}
+ for(const k of['x','y']){const g=P[k=='x'?'gx':'gy']*T;P[k]+=(g-P[k])*.4;if(Math.abs(g-P[k])<.5)P[k]=g}draw(t)}
+/* ---------- INPUT ---------- */
+const KM={ArrowUp:'u',w:'u',W:'u',ArrowDown:'d',s:'d',S:'d',ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r'};
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const k=KM[e.key];
+ if(k){held[k]=1;e.preventDefault()}
+ else if(e.key=='Escape'||e.key=='p'){if($('#ov2').style.display=='flex')$('#ov2').style.display='none';else if(S.mode=='play')pause();else if(S.pz)hide()}
+ else if(e.key=='b'&&S.mode=='play')lib(0);else if(e.key=='i'&&S.mode=='play')inv()});
+addEventListener('keyup',e=>{const k=KM[e.key];if(k)held[k]=0});
+document.querySelectorAll('#pad button').forEach(b=>{const d=b.dataset.d;b.addEventListener('pointerdown',e=>{e.preventDefault();held[d]=1});['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,()=>held[d]=0));b.addEventListener('contextmenu',e=>e.preventDefault())});
+$('#bk').onclick=()=>{if(S.mode!='title')lib(0)};$('#bi').onclick=()=>{if(S.mode!='title')inv()};$('#bm').onclick=togMute;$('#bp').onclick=()=>{if(S.mode=='play')pause()};
+cv.addEventListener('pointerdown',()=>initAudio());
+title();hud();requestAnimationFrame(loop);
+</script></body></html>
